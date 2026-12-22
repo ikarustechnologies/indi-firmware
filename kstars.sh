@@ -231,9 +231,14 @@ elif [ "${KSTARS_VERSION}" = "nightly" ]; then
 fi
 flatpak update --user org.kde.kstars -y || { echo "Error updating KStars Flatpak ${KSTARS_VERSION}"; exit 1; }
 flatpak override --user --filesystem=host org.kde.kstars
+# ToupTek HID filter wheels need the real sysfs: --filesystem=host does not include /sys
+flatpak override --user --filesystem=/sys:ro org.kde.kstars
 flatpak override --user --device=all org.kde.kstars
+flatpak override --user --socket=session-bus org.kde.kstars
 flatpak override --user --talk-name=org.freedesktop.secrets org.kde.kstars
 flatpak override --user --talk-name=org.kde.kwalletd6 org.kde.kstars
+# INDI GPS drivers set the system time through systemd-timedated on the system bus
+flatpak override --user --system-talk-name=org.freedesktop.timedate1 org.kde.kstars
 echo "KStars Flatpak version ${KSTARS_VERSION} installed."
 
 echo "Script finished."
